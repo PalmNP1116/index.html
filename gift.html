@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>สวนดอกไม้ของเรา</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-deep:#241329;
+    --bg-deep2:#3a1f42;
+    --bg-deep3:#4a2a4f;
+    --blossom:#f7cfe0;
+    --blossom-deep:#e18aa8;
+    --blossom-line:#f2b5cf;
+    --gold:#e0b978;
+    --gold-soft:#f0d9a8;
+    --cream:#fdf3ec;
+    --cream-dim:#e9dcd8;
+    --error:#f0899e;
+    --card-bg:rgba(253,243,236,0.06);
+    --card-border:rgba(240,217,168,0.25);
+  }
+
+  *{box-sizing:border-box;}
+
+  html,body{
+    margin:0;
+    padding:0;
+    width:100%;
+    height:100%;
+    overflow:hidden;
+    background:radial-gradient(ellipse at 50% 20%, var(--bg-deep3), var(--bg-deep) 70%);
+    font-family:'Sarabun', sans-serif;
+    color:var(--cream);
+  }
+
+  #stage{
+    position:relative;
+    width:100%;
+    height:100%;
+    overflow:hidden;
+  }
+
+  /* ---------- ambient garden background ---------- */
+  .firefly{
+    position:absolute;
+    width:5px;
+    height:5px;
+    border-radius:50%;
+    background:var(--gold-soft);
+    box-shadow:0 0 8px 3px rgba(224,185,120,0.6);
+    animation:drift 9s ease-in-out infinite;
+    opacity:0.8;
+  }
+  @keyframes drift{
+    0%{ transform:translate(0,0); opacity:0.3;}
+    50%{ transform:translate(12px,-40px); opacity:0.9;}
+    100%{ transform:translate(-8px,-80px); opacity:0;}
+  }
+
+  .bg-flower{
+    position:absolute;
+    opacity:0.5;
+    animation:sway 7s ease-in-out infinite;
+    transform-origin:center bottom;
+  }
+  @keyframes sway{
+    0%,100%{ transform:rotate(-4deg) translateY(0);}
+    50%{ transform:rotate(4deg) translateY(-6px);}
+  }
+
+  /* ---------- pages ---------- */
+  .page{
+    position:absolute;
+    inset:0;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    padding:24px;
+    text-align:center;
+    opacity:0;
+    transition:opacity 0.7s ease;
+  }
+  .page.active{
+    display:flex;
+    opacity:1;
+  }
+
+  .card{
+    position:relative;
+    z-index:5;
+    background:var(--card-bg);
+    border:1px solid var(--card-border);
+    backdrop-filter:blur(10px);
+    border-radius:24px;
+    padding:44px 36px;
+    max-width:420px;
+    width:100%;
+    box-shadow:0 20px 60px rgba(0,0,0,0.35);
+  }
+
+  h1,h2,h3{
+    font-family:'Mitr', sans-serif;
+    font-weight:500;
+    margin:0 0 18px 0;
+    color:var(--cream);
+    letter-spacing:0.3px;
+  }
+
+  h1{ font-size:1.5rem; }
+  h2{ font-size:1.35rem; line-height:1.5; }
+
+  p.sub{
+    font-size:0.92rem;
+    color:var(--cream-dim);
+    margin:0 0 26px 0;
+    line-height:1.6;
+  }
+
+  input[type="password"], input[type="text"], textarea{
+    width:100%;
+    padding:14px 16px;
+    border-radius:14px;
+    border:1px solid var(--card-border);
+    background:rgba(253,243,236,0.08);
+    color:var(--cream);
+    font-family:'Sarabun', sans-serif;
+    font-size:1rem;
+    outline:none;
+    transition:border-color 0.25s, box-shadow 0.25s;
+  }
+  input::placeholder, textarea::placeholder{ color:rgba(233,220,216,0.45); }
+  input:focus, textarea:focus{
+    border-color:var(--gold);
+    box-shadow:0 0 0 3px rgba(224,185,120,0.2);
+  }
+  textarea{ resize:vertical; min-height:110px; font-family:'Sarabun', sans-serif; }
+
+  button{
+    margin-top:18px;
+    width:100%;
+    padding:14px 16px;
+    border:none;
+    border-radius:14px;
+    background:linear-gradient(135deg, var(--blossom-deep), var(--gold));
+    color:#2a1730;
+    font-family:'Mitr', sans-serif;
+    font-weight:500;
+    font-size:1rem;
+    cursor:pointer;
+    transition:transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow:0 8px 20px rgba(225,138,168,0.25);
+  }
+  button:hover{ transform:translateY(-2px); box-shadow:0 12px 26px rgba(225,138,168,0.35); }
+  button:active{ transform:translateY(0px); }
+  button:focus-visible, input:focus-visible, textarea:focus-visible{
+    outline:2px solid var(--gold);
+    outline-offset:2px;
+  }
+
+  .error-msg{
+    margin-top:14px;
+    color:var(--error);
+    font-size:0.9rem;
+    min-height:1.2em;
+  }
+  .shake{ animation:shake 0.45s ease; }
+  @keyframes shake{
+    0%,100%{ transform:translateX(0); }
+    20%{ transform:translateX(-8px); }
+    40%{ transform:translateX(8px); }
+    60%{ transform:translateX(-6px); }
+    80%{ transform:translateX(6px); }
+  }
+
+  /* ---------- signature blooming flower ---------- */
+  .bloom-wrap{
+    width:120px;
+    height:120px;
+    margin:0 auto 18px auto;
+  }
+  .petal{
+    transform-box:fill-box;
+    transform-origin:center;
+    animation:bloom 1.4s ease forwards;
+  }
+  @keyframes bloom{
+    0%{ transform:scale(0); opacity:0; }
+    60%{ transform:scale(1.15); opacity:1; }
+    100%{ transform:scale(1); opacity:1; }
+  }
+  .petal:nth-child(1){ animation-delay:0s; }
+  .petal:nth-child(2){ animation-delay:0.08s; }
+  .petal:nth-child(3){ animation-delay:0.16s; }
+  .petal:nth-child(4){ animation-delay:0.24s; }
+  .petal:nth-child(5){ animation-delay:0.32s; }
+  .petal:nth-child(6){ animation-delay:0.4s; }
+
+  /* falling petals for finale */
+  .fall-petal{
+    position:absolute;
+    top:-20px;
+    font-size:1.1rem;
+    animation:fall linear forwards;
+    opacity:0.9;
+    z-index:3;
+  }
+  @keyframes fall{
+    to{ transform:translateY(110vh) rotate(360deg); opacity:0.2; }
+  }
+
+  .thanks-note{
+    font-size:0.95rem;
+    color:var(--cream-dim);
+    margin-top:16px;
+    line-height:1.6;
+  }
+
+  ::selection{ background:var(--blossom-deep); color:#241329; }
+
+  @media (prefers-reduced-motion: reduce){
+    .firefly, .bg-flower, .petal, .fall-petal{ animation:none !important; }
+  }
+
+  @media (max-width:480px){
+    .card{ padding:32px 22px; border-radius:20px; }
+    h1{ font-size:1.3rem; }
+    h2{ font-size:1.15rem; }
+  }
+</style>
+</head>
+<body>
+
+<div id="stage">
+
+  <!-- ambient background flowers + fireflies, injected by JS -->
+
+  <!-- PAGE 1: Login -->
+  <div class="page active" id="page1">
+    <div class="card">
+      <div class="bloom-wrap">
+        <svg viewBox="0 0 100 100" width="100%" height="100%">
+          <g class="petal" fill="#e18aa8" opacity="0.9">
+            <ellipse cx="50" cy="28" rx="14" ry="22"/>
+          </g>
+          <g class="petal" fill="#e18aa8" opacity="0.9" transform="rotate(60 50 50)">
+            <ellipse cx="50" cy="28" rx="14" ry="22"/>
+          </g>
+          <g class="petal" fill="#e18aa8" opacity="0.9" transform="rotate(120 50 50)">
+            <ellipse cx="50" cy="28" rx="14" ry="22"/>
+          </g>
+          <g class="petal" fill="#e18aa8" opacity="0.9" transform="rotate(180 50 50)">
+            <ellipse cx="50" cy="28" rx="14" ry="22"/>
+          </g>
+          <g class="petal" fill="#e18aa8" opacity="0.9" transform="rotate(240 50 50)">
+            <ellipse cx="50" cy="28" rx="14" ry="22"/>
+          </g>
+          <g class="petal" fill="#e18aa8" opacity="0.9" transform="rotate(300 50 50)">
+            <ellipse cx="50" cy="28" rx="14" ry="22"/>
+          </g>
+          <circle cx="50" cy="50" r="12" fill="#e0b978"/>
+        </svg>
+      </div>
+      <h1>สวนลับของเรา</h1>
+      <p class="sub">ใส่รหัสผ่านเพื่อเข้ามาดูสิ่งที่เตรียมไว้ให้นะ 🌸</p>
+      <form id="loginForm" autocomplete="off">
+        <input type="password" id="passwordInput" placeholder="รหัสผ่าน" inputmode="numeric">
+        <button type="submit">ปลดล็อก</button>
+      </form>
+      <div class="error-msg" id="loginError"></div>
+    </div>
+  </div>
+
+  <!-- PAGE 2: Popup + Puzzle -->
+  <div class="page" id="page2">
+    <div class="card">
+      <div class="bloom-wrap" id="page2Bloom">
+        <svg viewBox="0 0 100 100" width="100%" height="100%">
+          <g class="petal" fill="#f7cfe0" opacity="0.95">
+            <ellipse cx="50" cy="30" rx="13" ry="20"/>
+          </g>
+          <g class="petal" fill="#f7cfe0" opacity="0.95" transform="rotate(72 50 50)">
+            <ellipse cx="50" cy="30" rx="13" ry="20"/>
+          </g>
+          <g class="petal" fill="#f7cfe0" opacity="0.95" transform="rotate(144 50 50)">
+            <ellipse cx="50" cy="30" rx="13" ry="20"/>
+          </g>
+          <g class="petal" fill="#f7cfe0" opacity="0.95" transform="rotate(216 50 50)">
+            <ellipse cx="50" cy="30" rx="13" ry="20"/>
+          </g>
+          <g class="petal" fill="#f7cfe0" opacity="0.95" transform="rotate(288 50 50)">
+            <ellipse cx="50" cy="30" rx="13" ry="20"/>
+          </g>
+          <circle cx="50" cy="50" r="11" fill="#e18aa8"/>
+        </svg>
+      </div>
+      <h2>วันนี้วันอารายนา 🌷</h2>
+      <p class="sub">ลองทายดูสิ วันนี้เป็นวันอะไรของเรา</p>
+      <form id="puzzleForm" autocomplete="off">
+        <input type="text" id="puzzleInput" placeholder="พิมพ์คำตอบตรงนี้">
+        <button type="submit">ตอบ</button>
+      </form>
+      <div class="error-msg" id="puzzleError"></div>
+    </div>
+  </div>
+
+  <!-- PAGE 3: Questionnaire -->
+  <div class="page" id="page3">
+    <div class="card" id="page3Card">
+      <h2>5 เดือนที่ผ่านมาอยากบอกอะไรมั้ย</h2>
+      <p class="sub">เขียนอะไรก็ได้ที่อยากบอกฉันตอนนี้เลย</p>
+      <form id="answerForm" autocomplete="off">
+        <textarea id="answerInput" placeholder="พิมพ์ตรงนี้ได้เลยนะ..."></textarea>
+        <button type="submit">ส่งให้ฉันอ่าน</button>
+      </form>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  const stage = document.getElementById('stage');
+
+  // ---------- ambient background: fireflies + softly swaying flowers ----------
+  function addFireflies(n){
+    for(let i=0;i<n;i++){
+      const f = document.createElement('div');
+      f.className = 'firefly';
+      f.style.left = Math.random()*100 + '%';
+      f.style.top = (60 + Math.random()*35) + '%';
+      f.style.animationDelay = (Math.random()*6) + 's';
+      f.style.animationDuration = (7 + Math.random()*5) + 's';
+      stage.appendChild(f);
+    }
+  }
+  function addBgFlowers(n){
+    const petalColors = ['#f7cfe0','#e18aa8','#e0b978'];
+    for(let i=0;i<n;i++){
+      const wrap = document.createElement('div');
+      wrap.className = 'bg-flower';
+      wrap.style.left = Math.random()*90 + '%';
+      wrap.style.top = (Math.random()*80) + '%';
+      wrap.style.width = (18 + Math.random()*22) + 'px';
+      wrap.style.animationDelay = (Math.random()*4) + 's';
+      wrap.style.animationDuration = (5 + Math.random()*4) + 's';
+      const color = petalColors[i % petalColors.length];
+      wrap.innerHTML =
+        '<svg viewBox="0 0 40 40" width="100%" height="100%">' +
+        '<g fill="' + color + '" opacity="0.55">' +
+        '<ellipse cx="20" cy="12" rx="6" ry="9"/>' +
+        '<ellipse cx="20" cy="12" rx="6" ry="9" transform="rotate(72 20 20)"/>' +
+        '<ellipse cx="20" cy="12" rx="6" ry="9" transform="rotate(144 20 20)"/>' +
+        '<ellipse cx="20" cy="12" rx="6" ry="9" transform="rotate(216 20 20)"/>' +
+        '<ellipse cx="20" cy="12" rx="6" ry="9" transform="rotate(288 20 20)"/>' +
+        '</g><circle cx="20" cy="20" r="4" fill="#fdf3ec" opacity="0.7"/></svg>';
+      stage.insertBefore(wrap, stage.firstChild);
+    }
+  }
+  addFireflies(14);
+  addBgFlowers(9);
+
+  function showPage(id){
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  // ---------- Page 1: login ----------
+  const CORRECT_PASSWORD = "060469";
+  const loginForm = document.getElementById('loginForm');
+  const passwordInput = document.getElementById('passwordInput');
+  const loginError = document.getElementById('loginError');
+
+  loginForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    if(passwordInput.value.trim() === CORRECT_PASSWORD){
+      loginError.textContent = '';
+      showPage('page2');
+    } else {
+      loginError.textContent = 'รหัสผ่านไม่ถูกต้องนะ ลองอีกครั้ง';
+      const card = loginForm.closest('.card');
+      card.classList.remove('shake');
+      void card.offsetWidth;
+      card.classList.add('shake');
+    }
+  });
+
+  // ---------- Page 2: puzzle ----------
+  const puzzleForm = document.getElementById('puzzleForm');
+  const puzzleInput = document.getElementById('puzzleInput');
+  const puzzleError = document.getElementById('puzzleError');
+  const CORRECT_ANSWER = "วันครบรอบ";
+
+  puzzleForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    const val = puzzleInput.value.trim();
+    if(val === CORRECT_ANSWER){
+      puzzleError.textContent = '';
+      showPage('page3');
+    } else {
+      puzzleError.textContent = 'ง่ยยยคิดดีๆวันนี้วันอาราย';
+      const card = puzzleForm.closest('.card');
+      card.classList.remove('shake');
+      void card.offsetWidth;
+      card.classList.add('shake');
+    }
+  });
+
+  // ---------- Page 3: questionnaire ----------
+  const answerForm = document.getElementById('answerForm');
+  const answerInput = document.getElementById('answerInput');
+  const page3Card = document.getElementById('page3Card');
+
+  function dropPetals(n){
+    const petalChars = ['🌸','🌷','💮'];
+    for(let i=0;i<n;i++){
+      const p = document.createElement('div');
+      p.className = 'fall-petal';
+      p.textContent = petalChars[Math.floor(Math.random()*petalChars.length)];
+      p.style.left = Math.random()*100 + '%';
+      p.style.animationDuration = (3 + Math.random()*3) + 's';
+      p.style.animationDelay = (Math.random()*1.2) + 's';
+      stage.appendChild(p);
+      setTimeout(() => p.remove(), 7000);
+    }
+  }
+
+  answerForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    if(!answerInput.value.trim()) return;
+    dropPetals(24);
+    page3Card.innerHTML =
+      '<h2>ขอบคุณที่บอกฉันนะ 🌷</h2>' +
+      '<p class="thanks-note">สิ่งที่เธอเขียนมามีความหมายกับฉันมากเลย ' +
+      'รักที่มีเธออยู่ในทุก ๆ เดือนที่ผ่านมา และหวังว่าจะได้อยู่ด้วยกันไปอีกนาน ๆ นะ 💛</p>';
+  });
+
+})();
+</script>
+
+</body>
+</html>
